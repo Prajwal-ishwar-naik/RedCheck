@@ -1,0 +1,541 @@
+{
+  "maxFaults": 4,
+  "rows": [
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "file": "demo/test_cart.py",
+      "line": 8,
+      "repeat": 0,
+      "status": "passed",
+      "ms": 97.7,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 3,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "file": "demo/test_cart.py",
+      "line": 13,
+      "repeat": 0,
+      "status": "failed",
+      "ms": 5024.3,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_shows_cart_items(page: Page) -> None:\n        page.goto(BASE_URL)\n>       expect(page.get_by_role(\"listitem\").first).to_be_visible()\n\ndemo/test_cart.py:15: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = (), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to be visible\nE           Actual value: None\nE           Error: element(s) not found \nE           Call log:\nE             - Expect \"to_be_visible\" get_by_role(\"listitem\").first with timeout 5000ms\nE             - waiting for get_by_role(\"listitem\").first\nE           \nE           Aria snapshot:\nE           - main:\nE             - heading \"Your cart\" [level=1]\nE             - text: undefined \u00b7 undefined unread\nE             - list\nE             - text: Total $0.00 Coupon code\nE             - textbox \"Coupon code\":\nE               - /placeholder: Enter coupon\nE             - button \"Checkout\"\nE             - status\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 3,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "file": "demo/test_cart.py",
+      "line": 18,
+      "repeat": 0,
+      "status": "failed",
+      "ms": 5016.3,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_shows_correct_total(page: Page) -> None:\n        page.goto(BASE_URL)\n>       expect(page.get_by_role(\"listitem\")).to_have_count(2)\n\ndemo/test_cart.py:20: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = (2,), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to have count '2'\nE           Actual value: 0 \nE           Call log:\nE             - Expect \"to_have_count\" get_by_role(\"listitem\") with timeout 5000ms\nE             - waiting for get_by_role(\"listitem\")\nE               14 \u00d7 locator resolved to 0 elements\nE                  - unexpected value \"0\"\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 3,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "file": "demo/test_cart.py",
+      "line": 24,
+      "repeat": 0,
+      "status": "failed",
+      "ms": 5100.7,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_checkout_works(page: Page) -> None:\n        page.goto(BASE_URL)\n        page.get_by_role(\"button\", name=\"Checkout\").click()\n>       expect(page.locator(\"#done\")).to_have_text(\"Order placed\")\n\ndemo/test_cart.py:27: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = ('Order placed',), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to have text 'Order placed'\nE           Actual value:  \nE           Call log:\nE             - Expect \"to_have_text\" locator(\"#done\") with timeout 5000ms\nE             - waiting for locator(\"#done\")\nE               14 \u00d7 locator resolved to <div id=\"done\" role=\"status\" aria-live=\"polite\"></div>\nE                  - unexpected value \"\"\nE           \nE           Aria snapshot:\nE           - main:\nE             - heading \"Your cart\" [level=1]\nE             - text: undefined \u00b7 undefined unread\nE             - list\nE             - text: Total $0.00 Coupon code\nE             - textbox \"Coupon code\":\nE               - /placeholder: Enter coupon\nE             - button \"Checkout\"\nE             - status\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 4,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "file": "demo/test_cart.py",
+      "line": 30,
+      "repeat": 0,
+      "status": "passed",
+      "ms": 37.0,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 3,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "file": "demo/test_cart.py",
+      "line": 36,
+      "repeat": 0,
+      "status": "passed",
+      "ms": 44.4,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [
+        "cart.items is not iterable"
+      ],
+      "fault": {
+        "op": "blackout",
+        "applied": 4,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "file": "demo/test_cart.py",
+      "line": 8,
+      "repeat": 1,
+      "status": "passed",
+      "ms": 43.5,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "file": "demo/test_cart.py",
+      "line": 13,
+      "repeat": 1,
+      "status": "failed",
+      "ms": 5020.3,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_shows_cart_items(page: Page) -> None:\n        page.goto(BASE_URL)\n>       expect(page.get_by_role(\"listitem\").first).to_be_visible()\n\ndemo/test_cart.py:15: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = (), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to be visible\nE           Actual value: None\nE           Error: element(s) not found \nE           Call log:\nE             - Expect \"to_be_visible\" get_by_role(\"listitem\").first with timeout 5000ms\nE             - waiting for get_by_role(\"listitem\").first\nE           \nE           Aria snapshot:\nE           - main:\nE             - heading \"Your cart\" [level=1]\nE             - text: Asha \u00b7 3 unread\nE             - list\nE             - text: Total $42.00 Coupon code\nE             - textbox \"Coupon code\":\nE               - /placeholder: Enter coupon\nE             - button \"Checkout\"\nE             - status\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "file": "demo/test_cart.py",
+      "line": 18,
+      "repeat": 1,
+      "status": "passed",
+      "ms": 30.3,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items",
+          "*",
+          "qty"
+        ],
+        "type": "number",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "file": "demo/test_cart.py",
+      "line": 24,
+      "repeat": 1,
+      "status": "failed",
+      "ms": 5054.0,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_checkout_works(page: Page) -> None:\n        page.goto(BASE_URL)\n        page.get_by_role(\"button\", name=\"Checkout\").click()\n>       expect(page.locator(\"#done\")).to_have_text(\"Order placed\")\n\ndemo/test_cart.py:27: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = ('Order placed',), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to have text 'Order placed'\nE           Actual value:  \nE           Call log:\nE             - Expect \"to_have_text\" locator(\"#done\") with timeout 5000ms\nE             - waiting for locator(\"#done\")\nE               14 \u00d7 locator resolved to <div id=\"done\" role=\"status\" aria-live=\"polite\"></div>\nE                  - unexpected value \"\"\nE           \nE           Aria snapshot:\nE           - main:\nE             - heading \"Your cart\" [level=1]\nE             - text: Asha \u00b7 3 unread\nE             - list:\nE               - listitem: Beans (x2)\nE               - listitem: Filter (x1)\nE             - text: Total $42.00 Coupon code\nE             - textbox \"Coupon code\":\nE               - /placeholder: Enter coupon\nE             - button \"Checkout\"\nE             - status\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "fail-write",
+        "endpoint": "POST http://localhost:4123/api/checkout",
+        "status": 500,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "file": "demo/test_cart.py",
+      "line": 30,
+      "repeat": 1,
+      "status": "passed",
+      "ms": 29.2,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "file": "demo/test_cart.py",
+      "line": 36,
+      "repeat": 1,
+      "status": "passed",
+      "ms": 45.4,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "fail-write",
+        "endpoint": "POST http://localhost:4123/api/checkout",
+        "status": 500,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "file": "demo/test_cart.py",
+      "line": 8,
+      "repeat": 2,
+      "status": "passed",
+      "ms": 45.9,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/user",
+        "path": [
+          "name"
+        ],
+        "type": "string",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "file": "demo/test_cart.py",
+      "line": 13,
+      "repeat": 2,
+      "status": "passed",
+      "ms": 23.7,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/user",
+        "path": [
+          "name"
+        ],
+        "type": "string",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "file": "demo/test_cart.py",
+      "line": 18,
+      "repeat": 2,
+      "status": "failed",
+      "ms": 5027.2,
+      "error": "page = <Page url='http://localhost:4123/'>\n\n    def test_shows_correct_total(page: Page) -> None:\n        page.goto(BASE_URL)\n        expect(page.get_by_role(\"listitem\")).to_have_count(2)\n>       expect(page.locator(\"#total\")).to_have_text(\"42.00\")\n\ndemo/test_cart.py:21: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = ('42.00',), kwargs = {}\n\n    def wrapper(*args: Any, **kwargs: Any) -> Any:\n        expected: Any = None\n        if len(args) == 1:\n            expected = _json_safe(args[0])\n        elif len(args) > 1:\n            expected = _json_safe(args)\n    \n        t0 = time.monotonic()\n        failed = False\n        try:\n>           return attr(*args, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: Locator expected to have text '42.00'\nE           Actual value: 1041.00 \nE           Call log:\nE             - Expect \"to_have_text\" locator(\"#total\") with timeout 5000ms\nE             - waiting for locator(\"#total\")\nE               14 \u00d7 locator resolved to <span id=\"total\">1041.00</span>\nE                  - unexpected value \"1041.00\"\nE           \nE           Aria snapshot:\nE           - text: \"1041.00\"\n\nredcheck/expect_wrap.py:118: AssertionError",
+      "errorKind": "assertion",
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "total"
+        ],
+        "type": "number",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "file": "demo/test_cart.py",
+      "line": 24,
+      "repeat": 2,
+      "status": "passed",
+      "ms": 76.9,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "file": "demo/test_cart.py",
+      "line": 30,
+      "repeat": 2,
+      "status": "passed",
+      "ms": 27.6,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/user",
+        "path": [
+          "name"
+        ],
+        "type": "string",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "file": "demo/test_cart.py",
+      "line": 36,
+      "repeat": 2,
+      "status": "passed",
+      "ms": 45.4,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "file": "demo/test_cart.py",
+      "line": 8,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 47.3,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/notifications",
+        "path": [
+          "unread"
+        ],
+        "type": "number",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "file": "demo/test_cart.py",
+      "line": 13,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 24.2,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/notifications",
+        "path": [
+          "unread"
+        ],
+        "type": "number",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "file": "demo/test_cart.py",
+      "line": 18,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 26.4,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/user",
+        "path": [
+          "name"
+        ],
+        "type": "string",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "file": "demo/test_cart.py",
+      "line": 24,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 76.7,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "POST http://localhost:4123/api/checkout",
+        "path": [
+          "ok"
+        ],
+        "type": "boolean",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "file": "demo/test_cart.py",
+      "line": 30,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 31.6,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/notifications",
+        "path": [
+          "unread"
+        ],
+        "type": "number",
+        "sameInRow": true,
+        "applied": 1,
+        "handlerErrors": 0
+      }
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "file": "demo/test_cart.py",
+      "line": 36,
+      "repeat": 3,
+      "status": "passed",
+      "ms": 44.5,
+      "error": null,
+      "errorKind": null,
+      "bodyStarted": true,
+      "pageErrors": [],
+      "fault": {
+        "op": "change-value",
+        "endpoint": "POST http://localhost:4123/api/checkout",
+        "path": [
+          "ok"
+        ],
+        "type": "boolean",
+        "sameInRow": true,
+        "applied": 0,
+        "handlerErrors": 0
+      }
+    }
+  ]
+}

@@ -148,7 +148,7 @@ class TestTrafficRecorder:
 def _ensure_output_gitignore(out_path: Path) -> None:
     out_path.mkdir(parents=True, exist_ok=True)
     gitignore = out_path / ".gitignore"
-    required = ["baseline.json", "plan.json"]
+    required = ["baseline.json", "plan.json", "faults.json"]
     existing_lines: list[str] = []
     if gitignore.exists():
         existing_lines = gitignore.read_text(encoding="utf-8").splitlines()
