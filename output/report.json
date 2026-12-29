@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "totalTests": 6,
+    "fixableCount": 4,
+    "gradeCounts": {
+      "decorative": 3,
+      "unproven": 1,
+      "strong": 2
+    }
+  },
+  "tests": [
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "file": "demo/test_cart.py",
+      "line": 8,
+      "grade": "decorative",
+      "label": "Decorative",
+      "rank": 0,
+      "fixable": true,
+      "description": "Stays green when the app is broken.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 0,
+        "survived": 4,
+        "lost": 0
+      },
+      "confirmation": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "file": "demo/test_cart.py",
+      "line": 30,
+      "grade": "decorative",
+      "label": "Decorative",
+      "rank": 0,
+      "fixable": true,
+      "description": "Stays green when the app is broken.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 0,
+        "survived": 4,
+        "lost": 0
+      },
+      "confirmation": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "file": "demo/test_cart.py",
+      "line": 36,
+      "grade": "decorative",
+      "label": "Decorative",
+      "rank": 0,
+      "fixable": true,
+      "description": "Stays green when the app is broken.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 0,
+        "survived": 4,
+        "lost": 0
+      },
+      "confirmation": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "file": "demo/test_cart.py",
+      "line": 13,
+      "grade": "unproven",
+      "label": "Unproven",
+      "rank": 3,
+      "fixable": true,
+      "description": "Needs data, nothing more could be proved.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 2,
+        "survived": 2,
+        "lost": 0
+      },
+      "confirmation": {
+        "checked": 2,
+        "confirmed": 2,
+        "unconfirmed": 0
+      },
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "file": "demo/test_cart.py",
+      "line": 18,
+      "grade": "strong",
+      "label": "Strong",
+      "rank": 7,
+      "fixable": false,
+      "description": "An assertion failed when the data was wrong.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 2,
+        "survived": 2,
+        "lost": 0
+      },
+      "confirmation": {
+        "checked": 2,
+        "confirmed": 2,
+        "unconfirmed": 0
+      },
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "file": "demo/test_cart.py",
+      "line": 24,
+      "grade": "strong",
+      "label": "Strong",
+      "rank": 7,
+      "fixable": false,
+      "description": "An assertion failed when the data was wrong.",
+      "excludedReason": null,
+      "kills": {
+        "total": 4,
+        "killed": 2,
+        "survived": 2,
+        "lost": 0
+      },
+      "confirmation": {
+        "checked": 2,
+        "confirmed": 2,
+        "unconfirmed": 0
+      },
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ]
+    }
+  ]
+}
