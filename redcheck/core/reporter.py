@@ -21,14 +21,14 @@ CANONICAL_KPI_ORDER: list[str] = [
 ]
 
 GRADE_COLORS: dict[str, str] = {
-    "decorative": "#ef4444",
-    "weak": "#f97316",
+    "decorative": "#ff4d2e",
+    "weak": "#fb923c",
     "no data check": "#f59e0b",
-    "unproven": "#eab308",
-    "not measurable": "#94a3b8",
-    "request check": "#3b82f6",
-    "write-gated": "#14b8a6",
-    "strong": "#22c55e",
+    "unproven": "#fbbf24",
+    "not measurable": "#9ca3af",
+    "request check": "#f97316",
+    "write-gated": "#fdba74",
+    "strong": "#10b981",
 }
 
 
@@ -238,23 +238,49 @@ def _render_html(report: dict[str, Any]) -> str:
     <style>
       :root {{
         color-scheme: dark;
-        --bg: #0b0e14;
-        --glass: rgba(22, 27, 38, 0.72);
-        --border: rgba(255, 255, 255, 0.09);
-        --text: #e6ebf5;
-        --muted: #93a0b8;
+        --bg: #0d0f12;
+        --bg-elevated: #14171c;
+        --glass: rgba(20, 23, 28, 0.78);
+        --border: rgba(255, 255, 255, 0.1);
+        --accent: #ff6b00;
+        --accent-soft: #f97316;
+        --text: #ffffff;
+        --text-body: #e5e7eb;
+        --muted: #9ca3af;
       }}
       * {{ box-sizing: border-box; }}
       body {{
         margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: radial-gradient(circle at top right, #161d2f, var(--bg) 55%);
-        color: var(--text);
+        background:
+          radial-gradient(circle at top right, rgba(255, 107, 0, 0.14), transparent 45%),
+          linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
+        color: var(--text-body);
+        min-height: 100vh;
         padding: 32px 24px 64px;
       }}
       .container {{ max-width: 1100px; margin: 0 auto; }}
-      header {{ display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }}
-      h1 {{ margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }}
+      header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 107, 0, 0.28);
+      }}
+      h1 {{ margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; color: var(--text); }}
+      h1::after {{
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-left: 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        vertical-align: middle;
+      }}
       .subtitle {{ color: var(--muted); font-size: 0.92rem; }}
       .kpi-grid {{
         display: grid;
@@ -275,11 +301,18 @@ def _render_html(report: dict[str, Any]) -> str:
         display: flex;
         flex-direction: column;
         gap: 4px;
-        transition: transform 0.12s ease, border-color 0.12s ease;
+        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       }}
-      .kpi-card:hover {{ transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }}
-      .kpi-card.active {{ outline: 2px solid var(--grade-color); }}
-      .kpi-count {{ font-size: 1.4rem; font-weight: 700; }}
+      .kpi-card:hover {{
+        transform: translateY(-1px);
+        border-color: rgba(255, 107, 0, 0.5);
+      }}
+      .kpi-card.active {{
+        outline: 2px solid var(--accent);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+      }}
+      .kpi-count {{ font-size: 1.4rem; font-weight: 700; color: var(--text); }}
       .kpi-label {{ font-size: 0.78rem; color: var(--muted); }}
       .toolbar {{ display: flex; gap: 10px; margin-bottom: 16px; }}
       #search {{
@@ -290,14 +323,27 @@ def _render_html(report: dict[str, Any]) -> str:
         background: var(--glass);
         color: var(--text);
         font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }}
+      #search::placeholder {{ color: var(--muted); }}
+      #search:focus {{
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.22);
       }}
       #clear-filter {{
-        padding: 10px 14px;
+        padding: 10px 16px;
         border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--glass);
-        color: var(--muted);
+        border: 1px solid rgba(255, 107, 0, 0.45);
+        background: rgba(255, 107, 0, 0.12);
+        color: var(--text);
+        font-weight: 600;
         cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }}
+      #clear-filter:hover {{
+        background: var(--accent);
+        border-color: var(--accent);
       }}
       .panel {{
         background: var(--glass);
@@ -309,36 +355,45 @@ def _render_html(report: dict[str, Any]) -> str:
         overflow-x: auto;
       }}
       table {{ width: 100%; border-collapse: collapse; }}
-      th {{ text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); }}
-      td {{ padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.92rem; }}
+      th {{
+        text-align: left;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--accent-soft);
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 107, 0, 0.25);
+      }}
+      td {{ padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.92rem; color: var(--text-body); }}
       .badge {{
         display: inline-block;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        color: #fff;
-        background: color-mix(in srgb, var(--grade-color) 28%, transparent);
+        color: var(--text);
+        background: color-mix(in srgb, var(--grade-color) 24%, #14171c);
         border: 1px solid var(--grade-color);
         white-space: nowrap;
       }}
-      summary {{ cursor: pointer; }}
+      summary {{ cursor: pointer; color: var(--text); }}
+      summary:hover {{ color: var(--accent-soft); }}
       .details-body {{ margin-top: 10px; font-size: 0.85rem; color: var(--muted); }}
       .detail-meta {{ margin-bottom: 8px; }}
-      .detail-block {{ margin-top: 8px; }}
+      .detail-block {{ margin-top: 8px; color: var(--text-body); }}
       .diff-box {{
         margin: 6px 0 0;
         padding: 10px 12px;
         border-radius: 8px;
-        background: #090c12;
-        border: 1px solid var(--border);
+        background: #0a0c0f;
+        border: 1px solid rgba(255, 107, 0, 0.22);
         overflow-x: auto;
         font-size: 0.82rem;
       }}
       .diff-add {{ color: #4ade80; }}
-      .diff-del {{ color: #f87171; }}
-      .diff-ctx {{ color: #94a3b8; }}
-      h2 {{ margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.03em; }}
+      .diff-del {{ color: #ff6b6b; }}
+      .diff-ctx {{ color: var(--muted); }}
+      h2 {{ margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.03em; color: var(--accent-soft); }}
       .muted {{ color: var(--muted); margin: 0; }}
     </style>
   </head>

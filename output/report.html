@@ -7,23 +7,49 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #0b0e14;
-        --glass: rgba(22, 27, 38, 0.72);
-        --border: rgba(255, 255, 255, 0.09);
-        --text: #e6ebf5;
-        --muted: #93a0b8;
+        --bg: #0d0f12;
+        --bg-elevated: #14171c;
+        --glass: rgba(20, 23, 28, 0.78);
+        --border: rgba(255, 255, 255, 0.1);
+        --accent: #ff6b00;
+        --accent-soft: #f97316;
+        --text: #ffffff;
+        --text-body: #e5e7eb;
+        --muted: #9ca3af;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: radial-gradient(circle at top right, #161d2f, var(--bg) 55%);
-        color: var(--text);
+        background:
+          radial-gradient(circle at top right, rgba(255, 107, 0, 0.14), transparent 45%),
+          linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
+        color: var(--text-body);
+        min-height: 100vh;
         padding: 32px 24px 64px;
       }
       .container { max-width: 1100px; margin: 0 auto; }
-      header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-      h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 107, 0, 0.28);
+      }
+      h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; color: var(--text); }
+      h1::after {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-left: 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        vertical-align: middle;
+      }
       .subtitle { color: var(--muted); font-size: 0.92rem; }
       .kpi-grid {
         display: grid;
@@ -44,11 +70,18 @@
         display: flex;
         flex-direction: column;
         gap: 4px;
-        transition: transform 0.12s ease, border-color 0.12s ease;
+        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       }
-      .kpi-card:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
-      .kpi-card.active { outline: 2px solid var(--grade-color); }
-      .kpi-count { font-size: 1.4rem; font-weight: 700; }
+      .kpi-card:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 107, 0, 0.5);
+      }
+      .kpi-card.active {
+        outline: 2px solid var(--accent);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+      }
+      .kpi-count { font-size: 1.4rem; font-weight: 700; color: var(--text); }
       .kpi-label { font-size: 0.78rem; color: var(--muted); }
       .toolbar { display: flex; gap: 10px; margin-bottom: 16px; }
       #search {
@@ -59,14 +92,27 @@
         background: var(--glass);
         color: var(--text);
         font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      #search::placeholder { color: var(--muted); }
+      #search:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.22);
       }
       #clear-filter {
-        padding: 10px 14px;
+        padding: 10px 16px;
         border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--glass);
-        color: var(--muted);
+        border: 1px solid rgba(255, 107, 0, 0.45);
+        background: rgba(255, 107, 0, 0.12);
+        color: var(--text);
+        font-weight: 600;
         cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      #clear-filter:hover {
+        background: var(--accent);
+        border-color: var(--accent);
       }
       .panel {
         background: var(--glass);
@@ -78,36 +124,45 @@
         overflow-x: auto;
       }
       table { width: 100%; border-collapse: collapse; }
-      th { text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); }
-      td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.92rem; }
+      th {
+        text-align: left;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--accent-soft);
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 107, 0, 0.25);
+      }
+      td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.92rem; color: var(--text-body); }
       .badge {
         display: inline-block;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        color: #fff;
-        background: color-mix(in srgb, var(--grade-color) 28%, transparent);
+        color: var(--text);
+        background: color-mix(in srgb, var(--grade-color) 24%, #14171c);
         border: 1px solid var(--grade-color);
         white-space: nowrap;
       }
-      summary { cursor: pointer; }
+      summary { cursor: pointer; color: var(--text); }
+      summary:hover { color: var(--accent-soft); }
       .details-body { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
       .detail-meta { margin-bottom: 8px; }
-      .detail-block { margin-top: 8px; }
+      .detail-block { margin-top: 8px; color: var(--text-body); }
       .diff-box {
         margin: 6px 0 0;
         padding: 10px 12px;
         border-radius: 8px;
-        background: #090c12;
-        border: 1px solid var(--border);
+        background: #0a0c0f;
+        border: 1px solid rgba(255, 107, 0, 0.22);
         overflow-x: auto;
         font-size: 0.82rem;
       }
       .diff-add { color: #4ade80; }
-      .diff-del { color: #f87171; }
-      .diff-ctx { color: #94a3b8; }
-      h2 { margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.03em; }
+      .diff-del { color: #ff6b6b; }
+      .diff-ctx { color: var(--muted); }
+      h2 { margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.03em; color: var(--accent-soft); }
       .muted { color: var(--muted); margin: 0; }
     </style>
   </head>
@@ -119,7 +174,7 @@
       </header>
 
       <div class="kpi-grid">
-        <button type="button" class="kpi-card" data-grade="not measurable" style="--grade-color: #94a3b8"><span class="kpi-count">0</span><span class="kpi-label">Not Measurable</span></button><button type="button" class="kpi-card" data-grade="decorative" style="--grade-color: #ef4444"><span class="kpi-count">3</span><span class="kpi-label">Decorative</span></button><button type="button" class="kpi-card" data-grade="strong" style="--grade-color: #22c55e"><span class="kpi-count">2</span><span class="kpi-label">Strong</span></button><button type="button" class="kpi-card" data-grade="write-gated" style="--grade-color: #14b8a6"><span class="kpi-count">0</span><span class="kpi-label">Write-Gated</span></button><button type="button" class="kpi-card" data-grade="weak" style="--grade-color: #f97316"><span class="kpi-count">0</span><span class="kpi-label">Weak</span></button><button type="button" class="kpi-card" data-grade="unproven" style="--grade-color: #eab308"><span class="kpi-count">1</span><span class="kpi-label">Unproven</span></button><button type="button" class="kpi-card" data-grade="no data check" style="--grade-color: #f59e0b"><span class="kpi-count">0</span><span class="kpi-label">No Data Check</span></button><button type="button" class="kpi-card" data-grade="request check" style="--grade-color: #3b82f6"><span class="kpi-count">0</span><span class="kpi-label">Request Check</span></button>
+        <button type="button" class="kpi-card" data-grade="not measurable" style="--grade-color: #9ca3af"><span class="kpi-count">0</span><span class="kpi-label">Not Measurable</span></button><button type="button" class="kpi-card" data-grade="decorative" style="--grade-color: #ff4d2e"><span class="kpi-count">3</span><span class="kpi-label">Decorative</span></button><button type="button" class="kpi-card" data-grade="strong" style="--grade-color: #10b981"><span class="kpi-count">2</span><span class="kpi-label">Strong</span></button><button type="button" class="kpi-card" data-grade="write-gated" style="--grade-color: #fdba74"><span class="kpi-count">0</span><span class="kpi-label">Write-Gated</span></button><button type="button" class="kpi-card" data-grade="weak" style="--grade-color: #fb923c"><span class="kpi-count">0</span><span class="kpi-label">Weak</span></button><button type="button" class="kpi-card" data-grade="unproven" style="--grade-color: #fbbf24"><span class="kpi-count">1</span><span class="kpi-label">Unproven</span></button><button type="button" class="kpi-card" data-grade="no data check" style="--grade-color: #f59e0b"><span class="kpi-count">0</span><span class="kpi-label">No Data Check</span></button><button type="button" class="kpi-card" data-grade="request check" style="--grade-color: #f97316"><span class="kpi-count">0</span><span class="kpi-label">Request Check</span></button>
       </div>
 
       <div class="toolbar">
@@ -133,7 +188,7 @@
             <tr><th>Grade</th><th>Test</th><th>Why</th></tr>
           </thead>
           <tbody>
-            <tr class="test-row" data-grade="decorative" data-search="test_cart_page_loads survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ef4444">decorative</span></td><td><details><summary><code>test_cart_page_loads</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:8</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-del">- expect(page.get_by_role(&quot;heading&quot;, name=&quot;Your cart&quot;)).to_be_visible()</div><div class="diff-add">+ expect(page.get_by_text(&quot;Asha · 3 unread&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="decorative" data-search="test_coupon_can_be_entered survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ef4444">decorative</span></td><td><details><summary><code>test_coupon_can_be_entered</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:30</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-del">- expect(page.locator(&quot;#coupon&quot;)).to_have_value(&quot;SAVE10&quot;)</div><div class="diff-add">+ expect(page.get_by_text(&quot;Beans (x2)&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="decorative" data-search="test_no_assertion_at_all survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ef4444">decorative</span></td><td><details><summary><code>test_no_assertion_at_all</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:36</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-ctx">  page.get_by_role(&quot;button&quot;, name=&quot;Checkout&quot;).click()</div><div class="diff-add">+ expect(page.locator(&quot;#done&quot;)).to_have_text(&quot;Order placed&quot;)</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="unproven" data-search="test_shows_cart_items failed on `empty-list` / outage, but survived row data mutations."><td><span class="badge" style="--grade-color: #eab308">unproven</span></td><td><details><summary><code>test_shows_cart_items</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:13</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 1, &quot;op&quot;: &quot;empty-list&quot;, &quot;endpoint&quot;: &quot;GET http://localhost:4123/api/cart&quot;, &quot;path&quot;: [&quot;items&quot;], &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-ctx">  expect(page.get_by_role(&quot;listitem&quot;).first).to_be_visible()</div><div class="diff-add">+ expect(page.get_by_text(&quot;Beans (x2)&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Failed on `empty-list` / outage, but survived row data mutations.</td></tr><tr class="test-row" data-grade="strong" data-search="test_shows_correct_total assertion failed when `total` was mutated (`change-value`)."><td><span class="badge" style="--grade-color: #22c55e">strong</span></td><td><details><summary><code>test_shows_correct_total</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:18</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 2, &quot;op&quot;: &quot;change-value&quot;, &quot;endpoint&quot;: &quot;GET http://localhost:4123/api/cart&quot;, &quot;path&quot;: [&quot;total&quot;], &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div></div></details></td><td>Assertion failed when `total` was mutated (`change-value`).</td></tr><tr class="test-row" data-grade="strong" data-search="test_checkout_works assertion failed when persisting write `post http://localhost:4123/api/checkout` returned 500."><td><span class="badge" style="--grade-color: #22c55e">strong</span></td><td><details><summary><code>test_checkout_works</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:24</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 1, &quot;op&quot;: &quot;fail-write&quot;, &quot;endpoint&quot;: &quot;POST http://localhost:4123/api/checkout&quot;, &quot;path&quot;: null, &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div></div></details></td><td>Assertion failed when persisting write `POST http://localhost:4123/api/checkout` returned 500.</td></tr>
+            <tr class="test-row" data-grade="decorative" data-search="test_cart_page_loads survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ff4d2e">decorative</span></td><td><details><summary><code>test_cart_page_loads</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:8</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-del">- expect(page.get_by_role(&quot;heading&quot;, name=&quot;Your cart&quot;)).to_be_visible()</div><div class="diff-add">+ expect(page.get_by_text(&quot;Asha · 3 unread&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="decorative" data-search="test_coupon_can_be_entered survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ff4d2e">decorative</span></td><td><details><summary><code>test_coupon_can_be_entered</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:30</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-del">- expect(page.locator(&quot;#coupon&quot;)).to_have_value(&quot;SAVE10&quot;)</div><div class="diff-add">+ expect(page.get_by_text(&quot;Beans (x2)&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="decorative" data-search="test_no_assertion_at_all survived blackout and all injected faults without failing."><td><span class="badge" style="--grade-color: #ff4d2e">decorative</span></td><td><details><summary><code>test_no_assertion_at_all</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:36</code> · Kills: <code>0/4</code> (survived 4, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 0, &quot;op&quot;: &quot;blackout&quot;, &quot;endpoint&quot;: null, &quot;path&quot;: null, &quot;status&quot;: &quot;passed&quot;, &quot;errorKind&quot;: null, &quot;confirmed&quot;: null}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-ctx">  page.get_by_role(&quot;button&quot;, name=&quot;Checkout&quot;).click()</div><div class="diff-add">+ expect(page.locator(&quot;#done&quot;)).to_have_text(&quot;Order placed&quot;)</div></pre></div></div></details></td><td>Survived blackout and all injected faults without failing.</td></tr><tr class="test-row" data-grade="unproven" data-search="test_shows_cart_items failed on `empty-list` / outage, but survived row data mutations."><td><span class="badge" style="--grade-color: #fbbf24">unproven</span></td><td><details><summary><code>test_shows_cart_items</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:13</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 1, &quot;op&quot;: &quot;empty-list&quot;, &quot;endpoint&quot;: &quot;GET http://localhost:4123/api/cart&quot;, &quot;path&quot;: [&quot;items&quot;], &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div><div class="detail-block"><strong>Suggested fix:</strong><pre class="diff-box"><div class="diff-ctx">  expect(page.get_by_role(&quot;listitem&quot;).first).to_be_visible()</div><div class="diff-add">+ expect(page.get_by_text(&quot;Beans (x2)&quot;)).to_be_visible()</div></pre></div></div></details></td><td>Failed on `empty-list` / outage, but survived row data mutations.</td></tr><tr class="test-row" data-grade="strong" data-search="test_shows_correct_total assertion failed when `total` was mutated (`change-value`)."><td><span class="badge" style="--grade-color: #10b981">strong</span></td><td><details><summary><code>test_shows_correct_total</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:18</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 2, &quot;op&quot;: &quot;change-value&quot;, &quot;endpoint&quot;: &quot;GET http://localhost:4123/api/cart&quot;, &quot;path&quot;: [&quot;total&quot;], &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div></div></details></td><td>Assertion failed when `total` was mutated (`change-value`).</td></tr><tr class="test-row" data-grade="strong" data-search="test_checkout_works assertion failed when persisting write `post http://localhost:4123/api/checkout` returned 500."><td><span class="badge" style="--grade-color: #10b981">strong</span></td><td><details><summary><code>test_checkout_works</code></summary><div class="details-body"><div class="detail-meta">File: <code>demo/test_cart.py:24</code> · Kills: <code>2/4</code> (survived 2, lost 0)</div><div class="detail-block"><strong>Deciding run:</strong> <code>{&quot;repeat&quot;: 1, &quot;op&quot;: &quot;fail-write&quot;, &quot;endpoint&quot;: &quot;POST http://localhost:4123/api/checkout&quot;, &quot;path&quot;: null, &quot;status&quot;: &quot;failed&quot;, &quot;errorKind&quot;: &quot;assertion&quot;, &quot;confirmed&quot;: true}</code></div><div class="detail-block"><strong>New page errors:</strong><ul><li><code>cart.items is not iterable</code></li></ul></div></div></details></td><td>Assertion failed when persisting write `POST http://localhost:4123/api/checkout` returned 500.</td></tr>
           </tbody>
         </table>
       </div>
