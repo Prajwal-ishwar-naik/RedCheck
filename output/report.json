@@ -1,4 +1,6 @@
 {
+  "version": 1,
+  "baselineRepeats": 2,
   "summary": {
     "totalTests": 6,
     "fixableCount": 4,
@@ -6,7 +8,9 @@
       "decorative": 3,
       "unproven": 1,
       "strong": 2
-    }
+    },
+    "breaksCount": 6,
+    "staleMocksCount": 0
   },
   "tests": [
     {
@@ -18,18 +22,70 @@
       "label": "Decorative",
       "rank": 0,
       "fixable": true,
-      "description": "Stays green when the app is broken.",
-      "excludedReason": null,
+      "via": null,
+      "why": "Survived blackout and all injected faults without failing.",
+      "deciding_run": {
+        "repeat": 0,
+        "op": "blackout",
+        "endpoint": null,
+        "path": null,
+        "status": "passed",
+        "errorKind": null,
+        "confirmed": null
+      },
       "kills": {
         "total": 4,
         "killed": 0,
         "survived": 4,
         "lost": 0
       },
-      "confirmation": null,
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/user",
+        "GET http://localhost:4123/api/notifications",
+        "GET http://localhost:4123/api/cart"
+      ],
+      "survived": [
+        {
+          "op": "blackout",
+          "endpoint": null,
+          "path": null
+        },
+        {
+          "op": "empty-list",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "items"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/user",
+          "path": [
+            "name"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/notifications",
+          "path": [
+            "unread"
+          ]
+        }
+      ],
+      "suggestion": {
+        "key": "demo/test_cart.py::test_cart_page_loads",
+        "title": "test_cart_page_loads",
+        "file": "demo/test_cart.py",
+        "line": 8,
+        "grade": "decorative",
+        "diff": "- expect(page.get_by_role(\"heading\", name=\"Your cart\")).to_be_visible()\n+ expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()",
+        "addAssertions": [
+          "expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()"
+        ]
+      }
     },
     {
       "key": "demo/test_cart.py::test_coupon_can_be_entered",
@@ -40,18 +96,70 @@
       "label": "Decorative",
       "rank": 0,
       "fixable": true,
-      "description": "Stays green when the app is broken.",
-      "excludedReason": null,
+      "via": null,
+      "why": "Survived blackout and all injected faults without failing.",
+      "deciding_run": {
+        "repeat": 0,
+        "op": "blackout",
+        "endpoint": null,
+        "path": null,
+        "status": "passed",
+        "errorKind": null,
+        "confirmed": null
+      },
       "kills": {
         "total": 4,
         "killed": 0,
         "survived": 4,
         "lost": 0
       },
-      "confirmation": null,
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/cart",
+        "GET http://localhost:4123/api/user",
+        "GET http://localhost:4123/api/notifications"
+      ],
+      "survived": [
+        {
+          "op": "blackout",
+          "endpoint": null,
+          "path": null
+        },
+        {
+          "op": "empty-list",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "items"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "total"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/user",
+          "path": [
+            "name"
+          ]
+        }
+      ],
+      "suggestion": {
+        "key": "demo/test_cart.py::test_coupon_can_be_entered",
+        "title": "test_coupon_can_be_entered",
+        "file": "demo/test_cart.py",
+        "line": 30,
+        "grade": "decorative",
+        "diff": "- expect(page.locator(\"#coupon\")).to_have_value(\"SAVE10\")\n+ expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()",
+        "addAssertions": [
+          "expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()"
+        ]
+      }
     },
     {
       "key": "demo/test_cart.py::test_no_assertion_at_all",
@@ -62,18 +170,69 @@
       "label": "Decorative",
       "rank": 0,
       "fixable": true,
-      "description": "Stays green when the app is broken.",
-      "excludedReason": null,
+      "via": null,
+      "why": "Survived blackout and all injected faults without failing.",
+      "deciding_run": {
+        "repeat": 0,
+        "op": "blackout",
+        "endpoint": null,
+        "path": null,
+        "status": "passed",
+        "errorKind": null,
+        "confirmed": null
+      },
       "kills": {
         "total": 4,
         "killed": 0,
         "survived": 4,
         "lost": 0
       },
-      "confirmation": null,
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/user",
+        "GET http://localhost:4123/api/notifications",
+        "GET http://localhost:4123/api/cart",
+        "POST http://localhost:4123/api/checkout"
+      ],
+      "survived": [
+        {
+          "op": "blackout",
+          "endpoint": null,
+          "path": null
+        },
+        {
+          "op": "fail-write",
+          "endpoint": "POST http://localhost:4123/api/checkout",
+          "path": null
+        },
+        {
+          "op": "empty-list",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "items"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "POST http://localhost:4123/api/checkout",
+          "path": [
+            "ok"
+          ]
+        }
+      ],
+      "suggestion": {
+        "key": "demo/test_cart.py::test_no_assertion_at_all",
+        "title": "test_no_assertion_at_all",
+        "file": "demo/test_cart.py",
+        "line": 36,
+        "grade": "decorative",
+        "diff": "  page.get_by_role(\"button\", name=\"Checkout\").click()\n+ expect(page.locator(\"#done\")).to_have_text(\"Order placed\")",
+        "addAssertions": [
+          "expect(page.locator(\"#done\")).to_have_text(\"Order placed\")"
+        ]
+      }
     },
     {
       "key": "demo/test_cart.py::test_shows_cart_items",
@@ -84,22 +243,60 @@
       "label": "Unproven",
       "rank": 3,
       "fixable": true,
-      "description": "Needs data, nothing more could be proved.",
-      "excludedReason": null,
+      "via": null,
+      "why": "Failed on `empty-list` / outage, but survived row data mutations.",
+      "deciding_run": {
+        "repeat": 1,
+        "op": "empty-list",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "items"
+        ],
+        "status": "failed",
+        "errorKind": "assertion",
+        "confirmed": true
+      },
       "kills": {
         "total": 4,
         "killed": 2,
         "survived": 2,
         "lost": 0
       },
-      "confirmation": {
-        "checked": 2,
-        "confirmed": 2,
-        "unconfirmed": 0
-      },
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/cart",
+        "GET http://localhost:4123/api/notifications",
+        "GET http://localhost:4123/api/user"
+      ],
+      "survived": [
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "total"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/notifications",
+          "path": [
+            "unread"
+          ]
+        }
+      ],
+      "suggestion": {
+        "key": "demo/test_cart.py::test_shows_cart_items",
+        "title": "test_shows_cart_items",
+        "file": "demo/test_cart.py",
+        "line": 13,
+        "grade": "unproven",
+        "diff": "  expect(page.get_by_role(\"listitem\").first).to_be_visible()\n+ expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()",
+        "addAssertions": [
+          "expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()"
+        ]
+      }
     },
     {
       "key": "demo/test_cart.py::test_shows_correct_total",
@@ -110,22 +307,52 @@
       "label": "Strong",
       "rank": 7,
       "fixable": false,
-      "description": "An assertion failed when the data was wrong.",
-      "excludedReason": null,
+      "via": "helper",
+      "why": "Assertion failed when `total` was mutated (`change-value`).",
+      "deciding_run": {
+        "repeat": 2,
+        "op": "change-value",
+        "endpoint": "GET http://localhost:4123/api/cart",
+        "path": [
+          "total"
+        ],
+        "status": "failed",
+        "errorKind": "assertion",
+        "confirmed": true
+      },
       "kills": {
         "total": 4,
         "killed": 2,
         "survived": 2,
         "lost": 0
       },
-      "confirmation": {
-        "checked": 2,
-        "confirmed": 2,
-        "unconfirmed": 0
-      },
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/user",
+        "GET http://localhost:4123/api/notifications",
+        "GET http://localhost:4123/api/cart"
+      ],
+      "survived": [
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "items",
+            "*",
+            "qty"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "GET http://localhost:4123/api/user",
+          "path": [
+            "name"
+          ]
+        }
+      ],
+      "suggestion": null
     },
     {
       "key": "demo/test_cart.py::test_checkout_works",
@@ -136,22 +363,124 @@
       "label": "Strong",
       "rank": 7,
       "fixable": false,
-      "description": "An assertion failed when the data was wrong.",
-      "excludedReason": null,
+      "via": "helper",
+      "why": "Assertion failed when persisting write `POST http://localhost:4123/api/checkout` returned 500.",
+      "deciding_run": {
+        "repeat": 1,
+        "op": "fail-write",
+        "endpoint": "POST http://localhost:4123/api/checkout",
+        "path": null,
+        "status": "failed",
+        "errorKind": "assertion",
+        "confirmed": true
+      },
       "kills": {
         "total": 4,
         "killed": 2,
         "survived": 2,
         "lost": 0
       },
-      "confirmation": {
-        "checked": 2,
-        "confirmed": 2,
-        "unconfirmed": 0
-      },
       "newPageErrors": [
         "cart.items is not iterable"
-      ]
+      ],
+      "endpoints": [
+        "GET http://localhost:4123/api/user",
+        "GET http://localhost:4123/api/cart",
+        "GET http://localhost:4123/api/notifications",
+        "POST http://localhost:4123/api/checkout"
+      ],
+      "survived": [
+        {
+          "op": "empty-list",
+          "endpoint": "GET http://localhost:4123/api/cart",
+          "path": [
+            "items"
+          ]
+        },
+        {
+          "op": "change-value",
+          "endpoint": "POST http://localhost:4123/api/checkout",
+          "path": [
+            "ok"
+          ]
+        }
+      ],
+      "suggestion": null
     }
-  ]
+  ],
+  "breaks": [
+    {
+      "key": "demo/test_cart.py::test_cart_page_loads",
+      "title": "test_cart_page_loads",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "passed",
+      "errorKind": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_cart_items",
+      "title": "test_shows_cart_items",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "failed",
+      "errorKind": "assertion",
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    },
+    {
+      "key": "demo/test_cart.py::test_shows_correct_total",
+      "title": "test_shows_correct_total",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "failed",
+      "errorKind": "assertion",
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    },
+    {
+      "key": "demo/test_cart.py::test_checkout_works",
+      "title": "test_checkout_works",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "failed",
+      "errorKind": "assertion",
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    },
+    {
+      "key": "demo/test_cart.py::test_coupon_can_be_entered",
+      "title": "test_coupon_can_be_entered",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "passed",
+      "errorKind": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    },
+    {
+      "key": "demo/test_cart.py::test_no_assertion_at_all",
+      "title": "test_no_assertion_at_all",
+      "op": "blackout",
+      "endpoint": null,
+      "status": "passed",
+      "errorKind": null,
+      "newPageErrors": [
+        "cart.items is not iterable"
+      ],
+      "summary": "Uncaught page error(s) on `blackout`: cart.items is not iterable"
+    }
+  ],
+  "staleMocks": []
 }

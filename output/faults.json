@@ -39,6 +39,12 @@
         "op": "blackout",
         "applied": 3,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5035.3
       }
     },
     {
@@ -59,6 +65,12 @@
         "op": "blackout",
         "applied": 3,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5039.1
       }
     },
     {
@@ -79,6 +91,12 @@
         "op": "blackout",
         "applied": 4,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5092.6
       }
     },
     {
@@ -163,6 +181,12 @@
         ],
         "applied": 1,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5039.4
       }
     },
     {
@@ -209,6 +233,12 @@
         "status": 500,
         "applied": 1,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5093.1
       }
     },
     {
@@ -323,6 +353,12 @@
         "sameInRow": true,
         "applied": 1,
         "handlerErrors": 0
+      },
+      "confirmed": true,
+      "confirmRun": {
+        "status": "failed",
+        "errorKind": "assertion",
+        "ms": 5050.5
       }
     },
     {

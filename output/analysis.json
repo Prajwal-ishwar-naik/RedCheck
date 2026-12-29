@@ -127,7 +127,7 @@
             "matcher": "to_be_visible",
             "expected": null,
             "negated": false,
-            "ms": 23.3,
+            "ms": 29.3,
             "failed": false,
             "loc": "internal:role=heading[name=\"Your cart\"i]",
             "at": "demo/test_cart.py:10"
@@ -225,52 +225,6 @@
         "fixable": true,
         "endpoints": [
           {
-            "key": "GET http://localhost:4123/api/user",
-            "method": "GET",
-            "url": "http://localhost:4123/api/user",
-            "status": 200,
-            "count": 1,
-            "write": false,
-            "auth": false,
-            "telemetry": false,
-            "persisting": false,
-            "shape": {
-              "leaves": [
-                {
-                  "path": [
-                    "name"
-                  ],
-                  "value": "Asha",
-                  "type": "string"
-                }
-              ],
-              "arrays": []
-            }
-          },
-          {
-            "key": "GET http://localhost:4123/api/notifications",
-            "method": "GET",
-            "url": "http://localhost:4123/api/notifications",
-            "status": 200,
-            "count": 1,
-            "write": false,
-            "auth": false,
-            "telemetry": false,
-            "persisting": false,
-            "shape": {
-              "leaves": [
-                {
-                  "path": [
-                    "unread"
-                  ],
-                  "value": 3,
-                  "type": "number"
-                }
-              ],
-              "arrays": []
-            }
-          },
-          {
             "key": "GET http://localhost:4123/api/cart",
             "method": "GET",
             "url": "http://localhost:4123/api/cart",
@@ -335,6 +289,52 @@
                 }
               ]
             }
+          },
+          {
+            "key": "GET http://localhost:4123/api/user",
+            "method": "GET",
+            "url": "http://localhost:4123/api/user",
+            "status": 200,
+            "count": 1,
+            "write": false,
+            "auth": false,
+            "telemetry": false,
+            "persisting": false,
+            "shape": {
+              "leaves": [
+                {
+                  "path": [
+                    "name"
+                  ],
+                  "value": "Asha",
+                  "type": "string"
+                }
+              ],
+              "arrays": []
+            }
+          },
+          {
+            "key": "GET http://localhost:4123/api/notifications",
+            "method": "GET",
+            "url": "http://localhost:4123/api/notifications",
+            "status": 200,
+            "count": 1,
+            "write": false,
+            "auth": false,
+            "telemetry": false,
+            "persisting": false,
+            "shape": {
+              "leaves": [
+                {
+                  "path": [
+                    "unread"
+                  ],
+                  "value": 3,
+                  "type": "number"
+                }
+              ],
+              "arrays": []
+            }
           }
         ],
         "expects": [
@@ -342,7 +342,7 @@
             "matcher": "to_have_value",
             "expected": "SAVE10",
             "negated": false,
-            "ms": 1.4,
+            "ms": 1.3,
             "failed": false,
             "loc": "#coupon",
             "at": "demo/test_cart.py:33"
@@ -380,9 +380,9 @@
           },
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/user",
+            "endpoint": "GET http://localhost:4123/api/cart",
             "path": [
-              "name"
+              "total"
             ],
             "killed": false,
             "status": "passed",
@@ -390,9 +390,9 @@
           },
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/notifications",
+            "endpoint": "GET http://localhost:4123/api/user",
             "path": [
-              "unread"
+              "name"
             ],
             "killed": false,
             "status": "passed",
@@ -414,16 +414,16 @@
           },
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/user",
+            "endpoint": "GET http://localhost:4123/api/cart",
             "path": [
-              "name"
+              "total"
             ]
           },
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/notifications",
+            "endpoint": "GET http://localhost:4123/api/user",
             "path": [
-              "unread"
+              "name"
             ]
           }
         ],
@@ -673,52 +673,6 @@
         "fixable": true,
         "endpoints": [
           {
-            "key": "GET http://localhost:4123/api/user",
-            "method": "GET",
-            "url": "http://localhost:4123/api/user",
-            "status": 200,
-            "count": 1,
-            "write": false,
-            "auth": false,
-            "telemetry": false,
-            "persisting": false,
-            "shape": {
-              "leaves": [
-                {
-                  "path": [
-                    "name"
-                  ],
-                  "value": "Asha",
-                  "type": "string"
-                }
-              ],
-              "arrays": []
-            }
-          },
-          {
-            "key": "GET http://localhost:4123/api/notifications",
-            "method": "GET",
-            "url": "http://localhost:4123/api/notifications",
-            "status": 200,
-            "count": 1,
-            "write": false,
-            "auth": false,
-            "telemetry": false,
-            "persisting": false,
-            "shape": {
-              "leaves": [
-                {
-                  "path": [
-                    "unread"
-                  ],
-                  "value": 3,
-                  "type": "number"
-                }
-              ],
-              "arrays": []
-            }
-          },
-          {
             "key": "GET http://localhost:4123/api/cart",
             "method": "GET",
             "url": "http://localhost:4123/api/cart",
@@ -783,6 +737,52 @@
                 }
               ]
             }
+          },
+          {
+            "key": "GET http://localhost:4123/api/notifications",
+            "method": "GET",
+            "url": "http://localhost:4123/api/notifications",
+            "status": 200,
+            "count": 1,
+            "write": false,
+            "auth": false,
+            "telemetry": false,
+            "persisting": false,
+            "shape": {
+              "leaves": [
+                {
+                  "path": [
+                    "unread"
+                  ],
+                  "value": 3,
+                  "type": "number"
+                }
+              ],
+              "arrays": []
+            }
+          },
+          {
+            "key": "GET http://localhost:4123/api/user",
+            "method": "GET",
+            "url": "http://localhost:4123/api/user",
+            "status": 200,
+            "count": 1,
+            "write": false,
+            "auth": false,
+            "telemetry": false,
+            "persisting": false,
+            "shape": {
+              "leaves": [
+                {
+                  "path": [
+                    "name"
+                  ],
+                  "value": "Asha",
+                  "type": "string"
+                }
+              ],
+              "arrays": []
+            }
           }
         ],
         "expects": [
@@ -790,7 +790,7 @@
             "matcher": "to_be_visible",
             "expected": null,
             "negated": false,
-            "ms": 10.2,
+            "ms": 10.7,
             "failed": false,
             "loc": "internal:role=listitem >> nth=0",
             "at": "demo/test_cart.py:15"
@@ -827,9 +827,9 @@
           },
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/user",
+            "endpoint": "GET http://localhost:4123/api/cart",
             "path": [
-              "name"
+              "total"
             ],
             "killed": false,
             "status": "passed",
@@ -849,9 +849,9 @@
         "survived": [
           {
             "op": "change-value",
-            "endpoint": "GET http://localhost:4123/api/user",
+            "endpoint": "GET http://localhost:4123/api/cart",
             "path": [
-              "name"
+              "total"
             ]
           },
           {
@@ -993,7 +993,7 @@
             "matcher": "to_have_count",
             "expected": 2,
             "negated": false,
-            "ms": 9.4,
+            "ms": 9.5,
             "failed": false,
             "loc": "internal:role=listitem",
             "at": "demo/test_cart.py:20"
@@ -1002,7 +1002,7 @@
             "matcher": "to_have_text",
             "expected": "42.00",
             "negated": false,
-            "ms": 2.7,
+            "ms": 3.1,
             "failed": false,
             "loc": "#total",
             "at": "demo/test_cart.py:21"
@@ -1115,29 +1115,6 @@
             }
           },
           {
-            "key": "GET http://localhost:4123/api/notifications",
-            "method": "GET",
-            "url": "http://localhost:4123/api/notifications",
-            "status": 200,
-            "count": 1,
-            "write": false,
-            "auth": false,
-            "telemetry": false,
-            "persisting": false,
-            "shape": {
-              "leaves": [
-                {
-                  "path": [
-                    "unread"
-                  ],
-                  "value": 3,
-                  "type": "number"
-                }
-              ],
-              "arrays": []
-            }
-          },
-          {
             "key": "GET http://localhost:4123/api/cart",
             "method": "GET",
             "url": "http://localhost:4123/api/cart",
@@ -1201,6 +1178,29 @@
                   "length": 2
                 }
               ]
+            }
+          },
+          {
+            "key": "GET http://localhost:4123/api/notifications",
+            "method": "GET",
+            "url": "http://localhost:4123/api/notifications",
+            "status": 200,
+            "count": 1,
+            "write": false,
+            "auth": false,
+            "telemetry": false,
+            "persisting": false,
+            "shape": {
+              "leaves": [
+                {
+                  "path": [
+                    "unread"
+                  ],
+                  "value": 3,
+                  "type": "number"
+                }
+              ],
+              "arrays": []
             }
           },
           {
@@ -1335,9 +1335,9 @@
       "file": "demo/test_cart.py",
       "line": 30,
       "grade": "decorative",
-      "diff": "- expect(page.locator(\"#coupon\")).to_have_value(\"SAVE10\")\n+ expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()",
+      "diff": "- expect(page.locator(\"#coupon\")).to_have_value(\"SAVE10\")\n+ expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()",
       "addAssertions": [
-        "expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()"
+        "expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()"
       ]
     },
     {
@@ -1357,9 +1357,9 @@
       "file": "demo/test_cart.py",
       "line": 13,
       "grade": "unproven",
-      "diff": "  expect(page.get_by_role(\"listitem\").first).to_be_visible()\n+ expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()",
+      "diff": "  expect(page.get_by_role(\"listitem\").first).to_be_visible()\n+ expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()",
       "addAssertions": [
-        "expect(page.get_by_text(\"Asha \u00b7 3 unread\")).to_be_visible()"
+        "expect(page.get_by_text(\"Beans (x2)\")).to_be_visible()"
       ]
     }
   ],
