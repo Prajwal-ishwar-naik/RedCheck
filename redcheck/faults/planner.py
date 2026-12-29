@@ -7,8 +7,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from redcheck.expect_wrap import BOOL_MATCHERS, VISIBILITY_MATCHERS
-from redcheck.shared import is_auth_url, is_persisting_write, is_telemetry_url
+from redcheck.capture.expect_wrap import BOOL_MATCHERS, VISIBILITY_MATCHERS
+from redcheck.core.shared import is_auth_url, is_persisting_write, is_telemetry_url
 
 
 def link_strength(leaf_value: Any, asserted_items: list[dict[str, Any]]) -> float | None:

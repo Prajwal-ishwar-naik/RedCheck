@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from redcheck.shared import (
+from redcheck.core.shared import (
     endpoint_key,
     is_auth_url,
     is_persisting_write,
@@ -188,7 +188,7 @@ def run_baseline(
             "pytest",
             test_path,
             "-p",
-            "redcheck.pytest_plugin",
+            "redcheck.capture.pytest_plugin",
             "-q",
         ]
         subprocess.run(cmd, env=env, check=False)

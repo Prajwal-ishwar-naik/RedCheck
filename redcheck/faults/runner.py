@@ -11,8 +11,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from redcheck.runs import killed
-from redcheck.shared import SKIP_KEY, is_id_name
+from redcheck.core.runs import killed
+from redcheck.core.shared import SKIP_KEY, is_id_name
 
 
 def apply_fault_to_json(data: Any, fault: dict[str, Any]) -> tuple[Any, bool]:
@@ -157,6 +157,39 @@ def apply_fault_to_json(data: Any, fault: dict[str, Any]) -> tuple[Any, bool]:
     return mutated, changed
 
 
+def run_fault_round(
+    test_target: str,
+    plan_path: str | Path,
+    repeat_idx: int,
+) -> list[dict[str, Any]]:
+    """Execute a single fault round (`repeat_idx`) for `test_target` via pytest."""
+    plan_file = Path(plan_path)
+    with tempfile.TemporaryDirectory(prefix="redcheck_faults_") as tmp_dir:
+        tmp_results = Path(tmp_dir) / f"faults_r{repeat_idx}.json"
+        env = os.environ.copy()
+        env["REDCHECK_MODE"] = "fault"
+        env["REDCHECK_PLAN"] = str(plan_file)
+        env["REDCHECK_REPEAT"] = str(repeat_idx)
+        env["REDCHECK_RESULTS"] = str(tmp_results)
+        env.pop("REDCHECK_APPEND", None)
+
+        cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            test_target,
+            "-p",
+            "redcheck.capture.pytest_plugin",
+            "-q",
+        ]
+        subprocess.run(cmd, env=env, check=False)
+
+        if tmp_results.exists():
+            data = json.loads(tmp_results.read_text(encoding="utf-8"))
+            return data.get("rows", []) if isinstance(data, dict) else list(data)
+    return []
+
+
 def run_faults(
     test_path: str = "demo/test_cart.py",
     plan_path: str = "output/plan.json",
@@ -168,31 +201,8 @@ def run_faults(
     max_faults = int(plan.get("maxFaults", 0))
 
     all_rows: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix="redcheck_faults_") as tmp_dir:
-        for repeat_idx in range(max_faults):
-            tmp_results = Path(tmp_dir) / f"faults_r{repeat_idx}.json"
-            env = os.environ.copy()
-            env["REDCHECK_MODE"] = "fault"
-            env["REDCHECK_PLAN"] = str(plan_file)
-            env["REDCHECK_REPEAT"] = str(repeat_idx)
-            env["REDCHECK_RESULTS"] = str(tmp_results)
-            env.pop("REDCHECK_APPEND", None)
-
-            cmd = [
-                sys.executable,
-                "-m",
-                "pytest",
-                test_path,
-                "-p",
-                "redcheck.pytest_plugin",
-                "-q",
-            ]
-            subprocess.run(cmd, env=env, check=False)
-
-            if tmp_results.exists():
-                data = json.loads(tmp_results.read_text(encoding="utf-8"))
-                rows = data.get("rows", []) if isinstance(data, dict) else data
-                all_rows.extend(rows)
+    for repeat_idx in range(max_faults):
+        all_rows.extend(run_fault_round(test_path, plan_file, repeat_idx))
 
     out_file = Path(out_path)
     out_file.parent.mkdir(parents=True, exist_ok=True)

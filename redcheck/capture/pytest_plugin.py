@@ -1,4 +1,4 @@
-"""Pytest plugin for RedCheck baseline and fault modes (`-p redcheck.pytest_plugin`)."""
+"""Pytest plugin for RedCheck baseline and fault modes (`-p redcheck.capture.pytest_plugin`)."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from urllib.parse import urlparse
 
 import pytest
 
-from redcheck.baseline import STATIC_EXTENSIONS, TestTrafficRecorder, _ensure_output_gitignore
-from redcheck.expect_wrap import (
+from redcheck.capture.baseline import STATIC_EXTENSIONS, TestTrafficRecorder, _ensure_output_gitignore
+from redcheck.capture.expect_wrap import (
     ExpectRecorder,
     install_expect_hook,
     uninstall_expect_hook,
 )
-from redcheck.runner import apply_fault_to_json
-from redcheck.shared import endpoint_key, is_auth_url, is_telemetry_url
+from redcheck.faults.runner import apply_fault_to_json
+from redcheck.core.shared import endpoint_key, is_auth_url, is_telemetry_url
 
 _SESSION_ROWS: list[dict[str, Any]] = []
 _CACHED_PLAN: dict[str, Any] | None = None
@@ -97,7 +97,7 @@ def pytest_configure(config: pytest.Config) -> None:
     if not config.pluginmanager.hasplugin("playwright"):
         config.pluginmanager.register(_FallbackPlaywrightPlugin(), "redcheck_fallback_playwright")
     if _is_baseline_mode() or _is_fault_mode():
-        from redcheck.expect_wrap import _ensure_patched
+        from redcheck.capture.expect_wrap import _ensure_patched
 
         _ensure_patched()
 
