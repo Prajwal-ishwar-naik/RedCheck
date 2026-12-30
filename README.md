@@ -2,12 +2,12 @@
 
 <div align="center">
 
-**Find the tests that look green but are not really protecting anything.**
+**Find the Playwright tests that look green in CI, but wouldn't catch a real bug if your backend caught fire.**
 
-RedCheck is a mutation-testing CLI for Playwright and pytest.  
-It quietly breaks your app's API responses, write operations, and UI behavior, then tells you which tests actually notice.
+RedCheck is a mutation-testing CLI for **Playwright + pytest**.  
+It quietly breaks your app's API responses, lists, booleans, and write endpoints underneath your tests—then tells you which tests actually noticed, which ones slept right through it, and how to fix the weak ones.
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test grades](#-test-grades) · [CLI reference](#-cli-reference) · [Example output](#-example-output)
+[Why RedCheck?](#why-redcheck) · [Quick start](#quick-start) · [Step-by-step walkthrough](#step-by-step-walkthrough-steps-0--9) · [Inside `report.html`](#inside-outputreporthtml) · [The 8 test grades](#the-8-test-grades) · [CLI reference](#cli-reference) · [Repository layout](#repository-layout)
 
 </div>
 
@@ -15,71 +15,36 @@ It quietly breaks your app's API responses, write operations, and UI behavior, t
 
 ## Why RedCheck?
 
-A passing test suite is reassuring. It is even better when the tests mean something.
+Everyone loves a green test suite. The problem is that Playwright makes it very easy to write tests that *always* pass—even when the backend is returning `500`, the shopping cart is empty, or the total price is completely wrong.
 
-A conventional test suite can miss:
+Think about a test that just checks:
 
-- assertions that never check server-backed data
-- tests that survive an API outage
-- tests that pass when a list becomes empty or a total changes
-- checkout tests that do not verify a failed write
-- UI tests that replace real feedback with decorative checks
-- stale mocks that no longer match the application's response shape
+```python
+expect(page.get_by_role("heading", name="Your cart")).to_be_visible()
+```
 
-RedCheck adds a practical second opinion. It runs your Playwright tests against controlled faults and assigns each test a clear grade.
+Or a test that fills in a coupon box and checks that the input still holds what it just typed:
 
-> The key idea is simple: a strong test should fail when an important application behavior is wrong.
+```python
+page.locator("#coupon").fill("SAVE10")
+expect(page.locator("#coupon")).to_have_value("SAVE10")
+```
 
-## What RedCheck does
+Neither test proves your app works. Both will stay happily green if `/api/cart` returns `500` or your checkout endpoint silently drops orders.
 
-RedCheck is an end-to-end mutation-testing pipeline. It:
+**RedCheck flips the question around:** instead of asking *"Did the test pass on a healthy app?"*, it asks *"Does the test fail when the app is broken?"*
 
-1. **Runs a clean baseline**
-   - Executes each test multiple times.
-   - Records API endpoints, response shapes, assertions, page text, and browser errors.
-   - Ignores static assets, telemetry, HTML pages, and authentication URLs.
+> **The core rule:** A RedCheck test only earns a `strong` grade when it **fails** on a broken response or failed write. If it stays green while the API is broken, it isn't protecting anything.
 
-2. **Plans focused faults**
-   - Finds unstable or failed baseline tests.
-   - Identifies API values connected to assertions.
-   - Targets the most important response fields and list shapes.
-   - Adds outages and failed write operations where they are meaningful.
-   - Avoids repeating mutations across the same endpoint and response area.
-
-3. **Injects faults during test runs**
-   - Changes API values.
-   - Empties or shrinks lists.
-   - Flips boolean values.
-   - Mutates row data.
-   - Blackouts API responses.
-   - Converts persisting writes into HTTP 500 responses.
-
-4. **Retries and confirms suspicious kills**
-   - Lost runs are retried.
-   - Strong faults receive a second-look confirmation.
-   - This reduces false conclusions caused by timing or setup issues.
-
-5. **Grades every test**
-   - Explains why a test survived or failed.
-   - Reports killed, survived, and lost fault runs.
-   - Separates useful checks from setup and environment problems.
-
-6. **Produces actionable reports**
-   - JSON for automation.
-   - Markdown for pull requests and GitHub job summaries.
-   - HTML for a visual review.
-   - Assertion diffs you can copy into the test suite.
+---
 
 ## Quick start
 
-### 1. Requirements
+You can try the entire pipeline locally in two minutes using the built-in cart demo (`demo/server.py` + `demo/test_cart.py`).
 
-- Python 3.9 or newer
-- pytest
-- Playwright for Python
-- Chromium
+### 1. Set up Python & Playwright
 
-### 2. Install dependencies
+Requires **Python 3.10+**, **pytest**, and **Playwright** with Chromium:
 
 ```bash
 python3 -m venv .venv
@@ -90,193 +55,173 @@ python3 -m pip install pytest pytest-playwright playwright
 python3 -m playwright install chromium
 ```
 
-If Chromium is already available through `pytest-playwright`, you may not need the last command, but it is the most reliable setup for a new machine.
+### 2. Start the demo app
 
-### 3. Start the demo server
-
-The repository includes a small cart application with no third-party server dependencies.
-
-In terminal 1:
+In **Terminal 1**, start the zero-dependency Python cart server on port `4123`:
 
 ```bash
 python3 demo/server.py
 ```
 
-You should see:
+Leave it running—you should see:
 
 ```text
 Cart demo server listening on http://localhost:4123
 ```
 
-Keep that terminal open while RedCheck runs.
+### 3. Run RedCheck
 
-### 4. Run the complete mutation-testing pipeline
-
-In terminal 2:
+In **Terminal 2**, run the full pipeline against the 6 sample tests:
 
 ```bash
 python3 -m redcheck.cli run demo/test_cart.py
 ```
 
-The command runs baseline tests, builds a fault plan, executes faults, confirms the results, grades tests, and writes reports to `output/`.
+That single command runs the baseline, plans targeted faults, injects them, retries any setup glitches, confirms kills, grades every test, generates fix diffs, and writes `report.json`, `report.md`, and `report.html` into `output/`.
 
-To keep output in a separate directory:
+### 4. Open the visual report
 
 ```bash
-python3 -m redcheck.cli run demo/test_cart.py --out-dir .redcheck
+open output/report.html        # macOS
+xdg-open output/report.html    # Linux
 ```
 
-## Demo walkthrough
+---
 
-The demo Playwright suite has six tests:
-
-- page load
-- cart item visibility
-- correct cart total
-- working checkout
-- coupon input
-- a test with no assertion
-
-The demo server exposes:
-
-| Endpoint | Method | Purpose |
-| --- | --- | --- |
-| `/api/user` | `GET` | User name |
-| `/api/notifications` | `GET` | Unread notification count |
-| `/api/cart` | `GET` | Cart items and total |
-| `/api/checkout` | `POST` | Places an order |
-
-When you run RedCheck, you can expect it to catch meaningful behavior such as:
-
-- a changed cart total
-- a failed checkout write
-- missing cart data
-- a test that survives every injected fault
-
-The exact grades depend on the current test code and mutation runs, so treat the output as a fresh assessment rather than a static score.
-
-## How it works
+## How the pipeline works
 
 ```text
-Playwright tests
-      |
-      v
-Baseline runs ----------------> API traffic, response shapes,
-      |                          assertions, visible text
-      v
-Fault planner
-      |
-      v
-Targeted mutations ----------> value, list, boolean, write, outage
-      |
-      v
-Fault runs + confirmation
-      |
-      v
-Eight-grade classifier
-      |
-      v
-JSON, Markdown, HTML, diffs
+  Your Playwright tests (untouched)
+         │
+         ▼
+  1. Baseline Capture (2×) ──▶ Records API calls, JSON shapes, expect() calls,
+         │                     visible UI text, and browser console errors.
+         ▼
+  2. Smart Fault Planner   ──▶ Links assertions to API fields, picks diverse
+         │                     mutations (plus a full API blackout).
+         ▼
+  3. Fault Runner          ──▶ Intercepts browser traffic with context.route()
+         │                     and mutates responses / fails writes in flight.
+         ▼
+  4. Retry & Confirm       ──▶ Retries lost setup runs; re-runs kills once
+         │                     more to rule out random flakiness.
+         ▼
+  5. 8-Grade Classifier    ──▶ Assigns each test a grade + one-line reason.
+         ▼
+  6. Evidence & Reports    ──▶ Extracts diffs, page breaks, stale mocks, and
+                               writes report.json / report.md / report.html.
 ```
 
-### Baseline capture
+### Step-by-step walkthrough (Steps 0 → 9)
 
-RedCheck starts with clean runs. The pytest plugin records:
+Here is how the entire project is structured and what each step does:
 
-- test status
-- test duration
-- API method and URL
-- HTTP status
-- response JSON shape
-- Playwright assertions
-- visible page text
-- browser JavaScript errors
+- **Step 0 — Demo App & Test Suite (`demo/server.py`, `demo/test_cart.py`):**  
+  A tiny, zero-dependency Python cart server on port `4123` (`/api/user`, `/api/notifications`, `/api/cart`, `/api/checkout`) paired with 6 Playwright tests—intentionally mixing strong tests (`test_shows_correct_total`, `test_checkout_works`), a partial test (`test_shows_cart_items`), and decorative tests (`test_cart_page_loads`, `test_coupon_can_be_entered`, `test_no_assertion_at_all`).
 
-The default baseline repeats a test twice. You can change that with:
+- **Step 1 — Core Rules & Grade Schema (`redcheck/core/shared.py`, `grades.py`, `runs.py`):**  
+  Shared helpers that filter out auth/telemetry URLs, detect persisting write endpoints, extract clean JSON response shapes (`shape_of`), define the canonical 8 grades (`decorative` → `strong`), and provide run predicates (`killed`, `assertion_failed`, `is_lost`, `new_page_errors`).
 
-```bash
-python3 -m redcheck.cli run demo/test_cart.py --repeats 3
+- **Step 2 — 2× Baseline Recorder (`redcheck/capture/expect_wrap.py`, `baseline.py`, `pytest_plugin.py`):**  
+  Hooks Playwright's `expect()` and `context.on("response")` via `-p redcheck.capture.pytest_plugin`. It runs your suite twice without editing any test file, recording API calls, JSON shapes, assertions, visible UI text, and browser `pageerror`s into `output/baseline.json`.
+
+- **Step 3 — Smart Fault Planner (`redcheck/faults/planner.py`):**  
+  Reads `output/baseline.json`, excludes unstable or zero-API tests, links assertions to specific JSON fields (`link_strength`), and schedules `blackout` plus up to 3 diverse targeted faults per test (`change-value`, `empty-list`, `change-rows`, `flip-booleans`, `fail-write`) in `output/plan.json`.
+
+- **Step 4 — Fault Runner & Injection (`redcheck/faults/runner.py`, `pytest_plugin.py`):**  
+  Intercepts browser network traffic with `context.route("**/*")`, returns `500` on `blackout` / `fail-write`, or fetches real responses and mutates JSON in flight (`apply_fault_to_json`), saving every outcome to `output/faults.json`.
+
+- **Step 5 — Lost-Run Retry & Second-Look Confirmation (`redcheck/faults/lost.py`, `confirm.py`):**  
+  `lost.py` retries any run that crashed in setup before the test body started (`bodyStarted == False`, `applied == 0`). `confirm.py` re-runs every killed fault once more (`confirmed: True/False`) to rule out random flakiness.
+
+- **Step 6 — 8-Grade Engine (`redcheck/core/grader.py`, `report.py`):**  
+  Applies the canonical 8-grade priority rules to `baseline.json`, `plan.json`, and `faults.json`, producing `output/grades.json` with `grade`, `rank`, `why`, `deciding_run`, and `K/S/L` counts.
+
+- **Step 7 — Evidence, Fix Suggestions, Breaks & Stale Mocks (`evidence.py`, `suggest.py`, `breaks.py`, `mocks.py`):**  
+  Builds per-test evidence, generates copy-paste `- / +` `expect(...)` diffs for fixable tests, flags uncaught frontend JS errors during outages (`PAGES THAT BREAK`), and compares recorded mocks against real API shapes (`output/analysis.json`).
+
+- **Step 8 — HTML, Markdown, JSON & CI Summary (`reporter.py`, `summary.py`):**  
+  Renders `output/report.json`, `output/report.md`, the interactive dark Orange & White `output/report.html` dashboard, and appends a compact Markdown summary to `GITHUB_STEP_SUMMARY`.
+
+- **Step 9 — Unified CLI, Snapshots & UiPath Webhook (`cli.py`, `saved.py`, `changed.py`, `webhook.py`):**  
+  Ties everything together under `python3 -m redcheck.cli` (`run`, `save`, `webhook`), supports `--changed` for Git-changed tests, `--fail-on weaker,decorative` for CI gates, and sends filtered `decorative`/`weak`/`breaks` alerts to UiPath Maestro.
+
+---
+
+## Inside `output/report.html`
+
+`output/report.html` is a **self-contained, zero-CDN, dark glassmorphic Orange & White dashboard** designed so you can inspect an entire test suite in seconds.
+
+![RedCheck Interactive HTML Report](docs/report.png)
+
+Here is what you are looking at in the screenshot above (`6 tests · 4 fixable` from the cart demo):
+
+### 1. The 8 Click-to-Filter KPI Cards
+
+At the top of the page, 8 summary cards show how many tests landed in each grade (`Not Measurable`, `Decorative`, `Strong`, `Write-Gated`, `Weak`, `Unproven`, `No Data Check`, `Request Check`).
+
+- **Click any card** to filter the test table down to just that grade (click again to clear).
+- **Use the live search bar** right below the cards to filter tests in real time by test name or failure reason.
+
+### 2. The `Grade | Test | Why` Table & Expandable Diagnostics
+
+Every test gets one row showing its color-coded grade pill, test name, and a single-sentence explanation of what happened under mutation:
+
+| Grade | Test | Kills | Why it earned that grade |
+| --- | --- | --- | --- |
+| `decorative` | `test_cart_page_loads` | `0/4` | Survived `blackout` and all injected faults—it only checked the static `"Your cart"` heading. |
+| `decorative` | `test_coupon_can_be_entered` | `0/4` | Survived `blackout`—it only checked that typing `"SAVE10"` stayed in the local `<input>`. |
+| `decorative` | `test_no_assertion_at_all` | `0/4` | Clicked Checkout and exited with zero assertions, so it never noticed `POST /api/checkout` returning `500`. |
+| `unproven` | `test_shows_cart_items` | `2/4` | Caught `empty-list` on `GET /api/cart`, but stayed green when item contents changed because it only checked `.first.to_be_visible()`. |
+| `strong` | `test_shows_correct_total` | `2/4` | **Failed with `AssertionError`** (`1041.00` vs `42.00`) when `total` was mutated (`[via:helper]`). |
+| `strong` | `test_checkout_works` | `2/4` | **Failed with `AssertionError`** (`Order placed` missing) when `POST /api/checkout` returned `500` (`[via:helper]`). |
+
+**Click any test name** (as shown expanded for `test_cart_page_loads` in the screenshot) to reveal:
+- **File & line number** plus exact `killed / survived / lost` counts.
+- **Deciding run:** the exact JSON fault (`op`, `endpoint`, `path`, `status`, `errorKind`, `confirmed`) that sealed its grade.
+- **New page errors:** any uncaught frontend exceptions thrown during the fault run.
+- **Suggested fix (`- / +` diff):** a ready-to-paste Playwright `expect(...)` assertion built from real API fields and visible UI text—for example:
+
+```diff
+# test_no_assertion_at_all (demo/test_cart.py:36)
+  page.get_by_role("button", name="Checkout").click()
++ expect(page.locator("#done")).to_have_text("Order placed")
 ```
 
-More repeats make baseline stability easier to evaluate, but they also increase runtime.
+### 3. `PAGES THAT BREAK WHEN AN API CALL FAILS`
 
-### Fault planning
+This section surfaces **silent frontend crashes**. Even when a decorative test passes green, the browser may have thrown an uncaught `pageerror`. In the cart demo, all 6 tests trigger:
 
-For each stable test, RedCheck creates faults around the API data it observed. The planner:
-
-- excludes tests that fail or flake in the baseline
-- excludes tests that made no usable API calls
-- prioritizes response fields that are directly linked to assertions
-- gives count assertions special priority for the main list
-- selects faults across multiple endpoint areas instead of stacking unrelated mutations
-
-By default, the plan includes up to three targeted faults per test, plus an outage:
-
-```bash
-python3 -m redcheck.cli run demo/test_cart.py --max-targeted 5
+```text
+cart.items is not iterable
 ```
 
-The outage is always useful for learning which tests actually fail under degraded API behavior.
+during `blackout`, immediately flagging that the UI crashes instead of handling a `500` response gracefully.
 
-### Fault types
+### 4. `STALE MOCKS`
 
-| Fault | What it changes |
-| --- | --- |
-| `blackout` | Returns an HTTP 500 outage for API calls |
-| `change-value` | Mutates a response JSON leaf |
-| `change-rows` | Mutates rows in the main response list |
-| `empty-list` | Replaces a non-empty list with an empty list |
-| `flip-booleans` | Flips boolean values in the response |
-| `fail-write` | Returns HTTP 500 for a persisting write operation |
-| `change-sent` | Mutates an outgoing request payload |
+If your suite records mocked responses alongside real API traffic, this panel compares the mock's JSON structure against the real baseline API shape and flags missing keys, extra keys, or type mismatches.
 
-## Test grades
+---
 
-RedCheck sorts tests from weakest to strongest. A grade describes the behavior observed during mutation runs, not whether the original test passed or failed in the baseline.
+## The 8 test grades
 
-| Grade | Meaning | Fixable? |
-| --- | --- | --- |
-| `decorative` | Survived the outage and every targeted fault | Yes |
-| `weak` | Caught an outage but missed wrong data or failed writes | Yes |
-| `no data check` | Failed during an outage but has no assertion tied to server data | Yes |
-| `unproven` | Some failures appeared, but the evidence is incomplete or ambiguous | Yes |
-| `not measurable` | Baseline failed or flaked, no API calls were captured, or setup was lost | No |
-| `request check` | Only responded to outgoing request mutation | No |
-| `write-gated` | Stopped on a failed write through timeout rather than an assertion | No |
-| `strong` | An assertion failed when server data or a write was mutated | No |
+| Rank | Grade | Fixable? | What it means in plain English |
+| --- | --- | --- | --- |
+| `0` | `decorative` | Yes | Stays green even when the app is completely broken. |
+| `1` | `weak` | Yes | Fails during a total outage, but misses corrupted data or failed writes. |
+| `2` | `no data check` | Yes | Fails on outage, but has no assertion tied to server data. |
+| `3` | `unproven` | Yes | Needs data to render (e.g., catches an empty list), but didn't prove values are right. |
+| `4` | `not measurable` | No | Failed or flaked in the baseline, made no API calls, or lost all fault runs in setup. |
+| `5` | `request check` | No | Only caught mutations to outgoing request payloads (`change-sent`). |
+| `6` | `write-gated` | No | Stopped on a failed write via timeout rather than a real assertion. |
+| `7` | `strong` | No | Caught corrupted server data or a failed write with a real `AssertionError`. |
 
-### What counts as strong?
-
-A strong test usually checks a specific server-backed result. For example:
-
-```python
-expect(page.locator("#total")).to_have_text("42.00")
-```
-
-If RedCheck changes `total` and this assertion fails, the test has a direct, measurable link to the response data.
-
-### What is a decorative test?
-
-This kind of test is more visual than protective:
-
-```python
-def test_coupon_can_be_entered(page):
-    page.goto("http://localhost:4123")
-    page.locator("#coupon").fill("SAVE10")
-    expect(page.locator("#coupon")).to_have_value("SAVE10")
-```
-
-The assertion only verifies that the browser accepted input. It does not prove that cart data, checkout behavior, or server state is correct.
-
-RedCheck is not saying that every decorative test should be removed. A test can be valuable for UI interaction, accessibility, navigation, or smoke coverage. It is also useful to know which behavior that test is not protecting.
+---
 
 ## CLI reference
 
-RedCheck exposes one module entry point:
-
-```bash
-python3 -m redcheck.cli <command> [options]
-```
+RedCheck exposes one unified CLI via `python3 -m redcheck.cli`:
 
 ### Run the full pipeline
 
@@ -284,126 +229,38 @@ python3 -m redcheck.cli <command> [options]
 python3 -m redcheck.cli run [target] [options]
 ```
 
-| Option | Default | Description |
+| Flag | Default | What it does |
 | --- | --- | --- |
-| `target` | `demo/test_cart.py` | Pytest test file or test selector |
-| `--out-dir` | `output` | Directory for all generated artifacts |
-| `--repeats` | `2` | Number of clean baseline repetitions |
-| `--max-targeted` | `3` | Maximum targeted faults per test |
-| `--changed` | disabled | Only run test files changed since a base Git ref |
+| `target` | `demo/test_cart.py` | Pytest file or node ID to test |
+| `--out-dir` | `output` | Directory for generated JSON, Markdown, and HTML files |
+| `--repeats` | `2` | Number of clean baseline runs |
+| `--max-targeted` | `3` | Maximum targeted faults per test (in addition to `blackout`) |
+| `--changed` | `False` | Only run test files changed in Git compared to `--base-ref` |
 | `--base-ref` | `HEAD~1` | Git ref used with `--changed` |
-| `--fail-on` | empty | Comma-separated quality gates: `weaker,decorative` |
-| `--saved-path` | `redcheck-grades.json` | Saved grade snapshot used by quality gates |
-| `--skip-confirm` | disabled | Skip second-look confirmation of fault kills |
+| `--fail-on` | `""` | Comma-separated CI gates (`weaker,decorative`) that exit with code `1` |
+| `--saved-path` | `redcheck-grades.json` | Snapshot file used when checking `--fail-on weaker` |
+| `--skip-confirm` | `False` | Skip second-look confirmation of killed faults |
 
-### Run only changed test files
+### Save a grade snapshot & enforce CI gates
 
 ```bash
-python3 -m redcheck.cli run --changed --base-ref main
+python3 -m redcheck.cli save --report output/report.json --out redcheck-grades.json
+python3 -m redcheck.cli run demo/test_cart.py --fail-on weaker,decorative
 ```
 
-This selects changed test files using Git and runs the first changed file found.
-
-### Save a baseline grade snapshot
+### Send (or preview) a UiPath Maestro webhook
 
 ```bash
-python3 -m redcheck.cli save
-```
-
-The default snapshot is `redcheck-grades.json`. It can be compared with a later report.
-
-Use custom paths if needed:
-
-```bash
-python3 -m redcheck.cli save \
-  --report output/report.json \
-  --out snapshots/pr-123.json
-```
-
-### Enforce quality gates
-
-```bash
-python3 -m redcheck.cli run demo/test_cart.py \
-  --fail-on weaker,decorative \
-  --saved-path redcheck-grades.json
-```
-
-RedCheck exits with status `1` when it detects tests that became weaker or newly decorative compared with the saved snapshot.
-
-Supported gate names:
-
-- `weaker`
-- `decorative`
-
-### Send or preview a UiPath webhook
-
-```bash
+# Dry-run preview (no URL set)
 python3 -m redcheck.cli webhook
+
+# Live POST
+UIPATH_WEBHOOK_URL="https://example.com/redcheck" python3 -m redcheck.cli webhook
 ```
 
-Without `UIPATH_WEBHOOK_URL`, the CLI prints a dry-run payload.
+---
 
-With an endpoint:
-
-```bash
-export UIPATH_WEBHOOK_URL="https://example.com/redcheck"
-python3 -m redcheck.cli webhook
-```
-
-You can override the environment variable for one run:
-
-```bash
-python3 -m redcheck.cli webhook \
-  --report output/report.json \
-  --url "https://example.com/redcheck"
-```
-
-The webhook payload contains only:
-
-- a summary
-- decorative tests
-- weak tests
-- page breaks
-
-## Output files
-
-After a normal run, `output/` contains:
-
-| File | Purpose |
-| --- | --- |
-| `baseline.json` | Clean-run traffic and assertion evidence |
-| `plan.json` | Planned faults and excluded tests |
-| `faults.json` | Fault-run outcomes |
-| `grades.json` | Canonical grade for every test |
-| `analysis.json` | Evidence, fix suggestions, breaks, and stale mocks |
-| `report.json` | Machine-readable final report |
-| `report.md` | Pull-request-friendly Markdown report |
-| `report.html` | Visual HTML report |
-
-Baseline, plan, and fault data are ignored by Git when output generation creates `.gitignore`.
-
-## Example output
-
-A demo run can produce a table like this:
-
-```text
-TEST                         GRADE        K/S/L  WHY
-test_cart_page_loads         decorative   0/4/0  Survived blackout and all injected faults.
-test_coupon_can_be_entered   decorative   0/4/0  Survived blackout and all injected faults.
-test_shows_cart_items        unproven     2/2/0  Failed on empty-list but survived row mutations.
-test_shows_correct_total     strong       3/1/0  Assertion failed when the total was mutated.
-test_checkout_works          strong       2/2/0  Assertion failed when the checkout write returned 500.
-
-Total: 6 tests | Fixable: 4
-```
-
-The final counts vary with your environment, browser timing, and selected faults.
-
-## Using RedCheck in CI
-
-RedCheck works well for pull-request checks because all reports are local files and the CLI is explicit about failure gates.
-
-A basic GitHub Actions workflow could look like this:
+## Using RedCheck in GitHub Actions
 
 ```yaml
 name: RedCheck
@@ -414,7 +271,6 @@ on:
 jobs:
   redcheck:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
         with:
@@ -430,16 +286,14 @@ jobs:
           python3 -m pip install pytest pytest-playwright playwright
           python3 -m playwright install --with-deps chromium
 
-      - name: Start cart demo
-        run: |
-          python3 demo/server.py > /tmp/redcheck-server.log 2>&1 &
+      - name: Start app server
+        run: python3 demo/server.py > /tmp/server.log 2>&1 &
 
       - name: Run RedCheck
         run: |
-          python3 -m redcheck.cli run demo/test_cart.py \
-            --fail-on weaker,decorative
+          python3 -m redcheck.cli run demo/test_cart.py --fail-on weaker,decorative
 
-      - name: Upload reports
+      - name: Upload report artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -447,105 +301,47 @@ jobs:
           path: output/
 ```
 
-For GitHub Step Summaries, set `GITHUB_STEP_SUMMARY` in the job environment. The CLI automatically writes `output/report.json` as a Markdown summary.
-
-To compare against an established snapshot:
-
-```bash
-python3 -m redcheck.cli save --report output/report.json --out snapshots/main.json
-```
-
-Commit the approved snapshot, then run:
-
-```bash
-python3 -m redcheck.cli run demo/test_cart.py \
-  --fail-on weaker,decorative \
-  --saved-path snapshots/main.json
-```
+---
 
 ## Repository layout
 
 ```text
 redcheck/
-  cli.py                 Unified command-line interface
-  changed.py             Finds changed test files
+  cli.py                 Unified CLI (`run`, `save`, `webhook`)
+  changed.py             Git diff helper for `--changed`
+  saved.py               Grade snapshot & regression comparison
+  webhook.py             UiPath Maestro webhook sender & dry-run
   capture/
-    baseline.py          Traffic and UI baseline recorder
-    expect_wrap.py       Playwright assertion instrumentation
-    pytest_plugin.py     Baseline and fault pytest hooks
+    baseline.py          2× traffic & UI baseline recorder
+    expect_wrap.py       Playwright `expect()` hook
+    pytest_plugin.py     Pytest plugin for baseline & fault modes
   core/
-    breaks.py            Detects page failures
-    evidence.py          Collects grading evidence
-    grader.py            Canonical test grader
-    grades.py            Grade definitions
-    mocks.py             Stale mock detection
-    report.py             Legacy report builder
-    reporter.py          HTML and Markdown report generation
-    suggest.py           Assertion fix suggestions
+    shared.py            URL filters, write detection, JSON shape extractor
+    grades.py            Canonical 8-grade definitions & rank helpers
+    runs.py              Fault-run predicates (`killed`, `is_lost`, etc.)
+    grader.py            8-grade classification engine (`output/grades.json`)
+    evidence.py          Per-test evidence builder
+    breaks.py            Uncaught frontend page-error detector
+    mocks.py             Stale-mock shape comparator
+    suggest.py           `- / +` assertion diff generator (`output/analysis.json`)
+    report.py            Terminal table & summary builder
+    reporter.py          Generates `report.json`, `report.md`, and `report.html`
+    summary.py           GitHub Actions `GITHUB_STEP_SUMMARY` formatter
   faults/
-    confirm.py           Second-look fault confirmation
-    lost.py              Lost-run retries
-    planner.py           Targeted fault planning
-    runner.py            Fault execution
-  saved.py               Saved grade snapshots
-  webhook.py             UiPath webhook integration
+    planner.py           Smart targeted fault planner (`output/plan.json`)
+    runner.py            JSON mutator & Playwright route injector (`output/faults.json`)
+    lost.py              Retries lost setup runs
+    confirm.py           Second-look confirmation for killed faults
 
 demo/
-  server.py              Local cart demo
-  test_cart.py           Sample Playwright tests
+  server.py              Minimal Python cart server on port 4123
+  test_cart.py           6 sample Playwright tests (strong, unproven, decorative)
+
+docs/
+  report.png             Screenshot of the interactive Orange & White HTML report
 
 output/
-  report.json            Machine-readable report
-  report.md              Markdown report
-  report.html            Visual report
+  report.json            Machine-readable final report
+  report.md              Pull-request Markdown report
+  report.html            Interactive dark Orange & White HTML dashboard
 ```
-
-## Configuration
-
-Most behavior is controlled by CLI arguments. RedCheck also supports these environment variables:
-
-| Variable | Used by |
-| --- | --- |
-| `REDCHECK_MODE` | pytest plugin: `baseline` or `fault` |
-| `REDCHECK_REPEAT` | Current baseline or fault repeat |
-| `REDCHECK_RESULTS` | Baseline JSON destination |
-| `REDCHECK_APPEND` | Append baseline rows instead of starting a new file |
-| `REDCHECK_PLAN` | Fault plan path |
-| `REDCHECK_RESULTS_FAULTS` | Fault JSON destination |
-| `UIPATH_WEBHOOK_URL` | UiPath webhook destination |
-| `GITHUB_STEP_SUMMARY` | Enable GitHub Markdown summary generation |
-
-You normally do not need to set these manually. The CLI sets the internal variables for you.
-
-## A few things worth knowing
-
-- Fault evidence is only as good as the baseline traffic. Use real API calls and meaningful Playwright assertions.
-- Authentication URLs, telemetry calls, static assets, and HTML responses are excluded from usable API faults.
-- A test can pass in the baseline while still being classified as `decorative`; the mutation outcome determines the grade.
-- Confirmation is enabled by default for stronger evidence and can be skipped with `--skip-confirm`.
-- A lost run does not prove that a test is strong or weak. RedCheck distinguishes setup loss from an actual fault kill.
-- The HTML, Markdown, and JSON reports are designed to complement the test output, not replace pytest.
-
-## Contributing
-
-Good contributions are small, tested, and easy to reason about.
-
-Before submitting a change:
-
-1. Run the existing test suite.
-2. Exercise the demo pipeline end to end.
-3. Check the JSON and HTML report shapes.
-4. Keep grade definitions and report behavior aligned.
-5. Avoid changing the public CLI unless the change is intentional and documented.
-
-Useful validation commands:
-
-```bash
-python3 -m pytest demo/test_cart.py -q
-python3 -m redcheck.cli run demo/test_cart.py
-python3 -m redcheck.cli webhook
-```
-
-## License
-
-License information is not currently included in this repository. Add a license file before publishing or distributing the project publicly.
