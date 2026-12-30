@@ -260,49 +260,6 @@ UIPATH_WEBHOOK_URL="https://example.com/redcheck" python3 -m redcheck.cli webhoo
 
 ---
 
-## Using RedCheck in GitHub Actions
-
-```yaml
-name: RedCheck
-
-on:
-  pull_request:
-
-jobs:
-  redcheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pytest pytest-playwright playwright
-          python3 -m playwright install --with-deps chromium
-
-      - name: Start app server
-        run: python3 demo/server.py > /tmp/server.log 2>&1 &
-
-      - name: Run RedCheck
-        run: |
-          python3 -m redcheck.cli run demo/test_cart.py --fail-on weaker,decorative
-
-      - name: Upload report artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: redcheck-reports
-          path: output/
-```
-
----
-
 ## Repository layout
 
 ```text

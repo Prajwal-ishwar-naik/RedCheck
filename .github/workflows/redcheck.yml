@@ -1,0 +1,56 @@
+name: RedCheck CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  redcheck:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and Playwright Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            python3 -m pip install -r requirements.txt
+          else
+            python3 -m pip install pytest pytest-playwright playwright
+          fi
+          python3 -m playwright install chromium --with-deps
+
+      - name: Start demo cart server
+        run: |
+          python3 demo/server.py > /tmp/redcheck-server.log 2>&1 &
+          sleep 2
+
+      - name: Run Playwright suite
+        run: python3 -m pytest demo/test_cart.py -q
+
+      - name: Run RedCheck mutation audit
+        run: |
+          python3 -m redcheck.cli run demo/test_cart.py \
+            --out-dir output \
+            --fail-on weaker
+
+      - name: Upload RedCheck reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redcheck-reports
+          path: |
+            output/report.html
+            output/report.md
+            output/report.json
